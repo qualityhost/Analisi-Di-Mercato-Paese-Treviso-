@@ -1,0 +1,541 @@
+<!-- Chosen Palette: Warm Neutrals (Amber, Stone, Beige) -->
+<!-- Application Structure Plan: Ho progettato un'architettura SPA basata su schede (Tabbed Interface) per consentire all'investitore di navigare in modo non lineare. Le schede sono: 'Dashboard' (KPI e panoramica), 'Mercato' (Domanda/Offerta), 'Opportunità' (Stagionalità/Eventi), 'Strategia' (Analisi per investitore) e 'Action Plan' (Mosse chiave). Questa struttura è superiore a un report lineare perché permette un accesso immediato ai dati di sintesi (Dashboard) per poi approfondire solo le sezioni di interesse (es. 'Strategia'). L'interazione principale è il cambio di scheda, che aggiorna l'intera vista, e l'uso di accordion nella sezione 'Strategia' per compattare le informazioni. -->
+<!-- Visualization & Content Choices: [KPIs (Dashboard) -> Informare -> Key Metric Cards (HTML/Tailwind) -> Lettura immediata -> Facilita la sintesi iniziale], [Stagionalità (Dashboard) -> Analisi Trend -> Bar Chart (Chart.js) -> Hover per dati mensili -> Identifica picchi/trote], [Provenienza/Motivazioni (Mercato) -> Confronto -> Doughnut/Bar Chart (Chart.js) -> Hover per dettagli -> Definisce il target], [Offerta Ricettiva (Mercato) -> Confronto -> Stacked Bar (Chart.js) -> Hover per breakdown -> Analisi competitor], [Eventi (Opportunità) -> Organizzare -> Lista stilizzata (HTML/Tailwind) -> Lettura -> Identifica date alta pressione], [Strategia Investitore (Strategia) -> Organizzare -> Accordion (HTML/JS) -> Click per espandere -> Dettaglia la tesi d'investimento], [Piano d'Azione (Action Plan) -> Informare -> Lista Ordinata (HTML/Tailwind) -> Lettura -> Fornisce i passi operativi]. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Turistico - Treviso 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .nav-btn-active {
+            border-bottom-color: #d97706; 
+            color: #d97706;
+            font-weight: 600;
+        }
+        .accordion-content {
+            transition: max-height 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-stone-800">
+
+    <div class="container mx-auto max-w-7xl p-4 md:p-8">
+        
+        <header class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-amber-800">Analisi Mercato Turistico: Treviso</h1>
+            <p class="text-lg text-stone-600">Opportunità di investimento per il 2024/2025</p>
+        </header>
+
+        <nav class="flex border-b-2 border-stone-200 mb-6 space-x-2 md:space-x-4">
+            <button class="nav-btn py-3 px-2 md:px-4 text-sm md:text-base border-b-4 border-transparent nav-btn-active" data-target="content-dashboard">Dashboard</button>
+            <button class="nav-btn py-3 px-2 md:px-4 text-sm md:text-base border-b-4 border-transparent text-stone-500 hover:border-amber-300 hover:text-amber-700" data-target="content-mercato">Mercato</button>
+            <button class="nav-btn py-3 px-2 md:px-4 text-sm md:text-base border-b-4 border-transparent text-stone-500 hover:border-amber-300 hover:text-amber-700" data-target="content-opportunita">Opportunità</button>
+            <button class="nav-btn py-3 px-2 md:px-4 text-sm md:text-base border-b-4 border-transparent text-stone-500 hover:border-amber-300 hover:text-amber-700" data-target="content-strategia">Strategia</button>
+            <button class="nav-btn py-3 px-2 md:px-4 text-sm md:text-base border-b-4 border-transparent text-stone-500 hover:border-amber-300 hover:text-amber-700" data-target="content-piano">Action Plan</button>
+        </nav>
+
+        <main>
+            
+            <section id="content-dashboard" class="space-y-8">
+                <p class="text-stone-700 text-lg">Questa dashboard riassume i Key Performance Indicators (KPI) stimati per il mercato degli affitti brevi a Treviso. Questi dati preliminari forniscono una panoramica ad alto livello e saranno la base da confermare con i dati specifici di AirDNA.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-amber-600">
+                        <h3 class="text-sm font-semibold text-stone-500 uppercase">Occupazione Media (Est.)</h3>
+                        <p class="text-3xl font-bold text-stone-800">45-55%</p>
+                        <p class="text-xs text-stone-500">Variazione stagionale significativa</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-amber-600">
+                        <h3 class="text-sm font-semibold text-stone-500 uppercase">ADR Medio (Est.)</h3>
+                        <p class="text-3xl font-bold text-stone-800">€115</p>
+                        <p class="text-xs text-stone-500">Per bilocale/trilocale</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-amber-600">
+                        <h3 class="text-sm font-semibold text-stone-500 uppercase">Mercato Principale</h3>
+                        <p class="text-3xl font-bold text-stone-800">Italiano</p>
+                        <p class="text-xs text-stone-500">Tedesco (DACH) in crescita</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-amber-600">
+                        <h3 class="text-sm font-semibold text-stone-500 uppercase">Trend Offerta</h3>
+                        <p class="text-3xl font-bold text-stone-800">+15%</p>
+                        <p class="text-xs text-stone-500">Crescita annunci extra-alberghieri '23-'24</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold text-amber-800 mb-4">Stagionalità Stimata (Presenze)</h2>
+                    <p class="text-stone-600 mb-4">Treviso mostra una doppia stagionalità, con picchi in primavera (cultura, eventi) e autunno (enogastronomia, business). L'estate è solida ma meno picco rispetto a destinazioni di mare, mentre l'inverno (Gen-Feb) è la vera bassa stagione, escluso il periodo natalizio.</p>
+                    <div class="chart-container">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-mercato" class="hidden space-y-8">
+                <p class="text-stone-700 text-lg">Questa sezione analizza la composizione della domanda (chi viene e perché) e dell'offerta (chi sono i competitor). Comprendere queste dinamiche è fondamentale per posizionare correttamente un nuovo investimento.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-4 md:p-6 rounded-lg shadow-md space-y-6">
+                        <h2 class="text-xl font-bold text-amber-800 mb-4">Analisi della Domanda</h2>
+                        
+                        <div>
+                            <h3 class="font-semibold text-stone-700">Provenienza Turisti (Stima)</h3>
+                            <p class="text-sm text-stone-600 mb-2">Il mercato è ancora prevalentemente domestico, ma la quota internazionale (soprattutto DACH e USA) è in rapida crescita, attratta dalla vicinanza a Venezia e dalle colline del Prosecco.</p>
+                            <div class="chart-container" style="max-height: 280px;">
+                                <canvas id="provenienzaChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-semibold text-stone-700">Motivazioni Principali del Soggiorno</h3>
+                            <p class="text-sm text-stone-600 mb-2">La cultura e l'enogastronomia sono i driver principali. Il turismo business è stabile e genera domanda infrasettimanale. La vicinanza a Venezia agisce da "hub" secondario.</p>
+                            <div class="chart-container" style="height: 250px; max-height: 280px;">
+                                <canvas id="motivazioniChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-stone-700">Canali di Prenotazione e Recensioni</h3>
+                            <ul class="list-disc list-inside text-stone-600 space-y-1 mt-2">
+                                <li><strong>Canali Dominanti:</strong> Booking.com e Airbnb. La prenotazione diretta è marginale e limitata a strutture già affermate.</li>
+                                <li><strong>Punti Apprezzati:</strong> Location (centro storico), pulizia, autenticità dell'esperienza, comunicazione con l'host.</li>
+                                <li><strong>Criticità Comuni:</strong> Difficoltà di parcheggio, rumorosità (per appartamenti su piazze), dotazioni cucina/bagno essenziali, check-in macchinosi.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 md:p-6 rounded-lg shadow-md space-y-6">
+                        <h2 class="text-xl font-bold text-amber-800 mb-4">Analisi dell'Offerta e Competitor</h2>
+                        
+                        <div>
+                            <h3 class="font-semibold text-stone-700">Composizione Offerta Ricettiva (Stima)</h3>
+                            <p class="text-sm text-stone-600 mb-2">L'offerta extra-alberghiera (B&B, case vacanza) è in forte espansione e compete direttamente con gli hotel 3-4 stelle, specialmente su target famiglia e coppie.</p>
+                            <div class="chart-container" style="max-height: 280px;">
+                                <canvas id="offertaChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-stone-700">Prezzi e Occupazione Media per Tipologia (Stima)</h3>
+                            <p class="text-sm text-stone-600 mb-2">Queste stime macro saranno il focus dell'analisi AirDNA. Attualmente, i bilocali in centro mostrano la migliore combinazione prezzo/occupazione.</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm text-stone-700">
+                                    <thead class="bg-stone-100">
+                                        <tr>
+                                            <th class="p-2">Tipologia</th>
+                                            <th class="p-2">ADR Medio (Est.)</th>
+                                            <th class="p-2">Occupazione (Est.)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b">
+                                            <td class="p-2 font-semibold">Bilocale (Centro)</td>
+                                            <td class="p-2">€90 - €120</td>
+                                            <td class="p-2">60 - 70%</td>
+                                        </tr>
+                                        <tr class="border-b">
+                                            <td class="p-2 font-semibold">Trilocale (Famiglie)</td>
+                                            <td class="p-2">€130 - €170</td>
+                                            <td class="p-2">50 - 60%</td>
+                                        </tr>
+                                        <tr class="border-b">
+                                            <td class="p-2 font-semibold">Quadrilocale / Villa</td>
+                                            <td class="p-2">€180 - €250+</td>
+                                            <td class="p-2">40 - 50%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-stone-700">SWOT Competitor (Extra-Alberghiero)</h3>
+                            <div class="grid grid-cols-2 gap-4 mt-2 text-sm">
+                                <div>
+                                    <h4 class="font-bold text-green-700">Punti di Forza</h4>
+                                    <ul class="list-disc list-inside text-stone-600">
+                                        <li>Posizioni centrali</li>
+                                        <li>Flessibilità (es. cucina)</li>
+                                        <li>Prezzi competitivi vs Hotel</li>
+                                        <li>Esperienza "local"</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-red-700">Punti di Debolezza</h4>
+                                    <ul class="list-disc list-inside text-stone-600">
+                                        <li>Gestione spesso amatoriale</li>
+                                        <li>Standard di servizio incostanti</li>
+                                        <li>Mancanza di servizi accessori</li>
+                                        <li>Difficoltà con parcheggio/ZTL</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-opportunita" class="hidden space-y-8">
+                <p class="text-stone-700 text-lg">Questa sezione identifica le opportunità concrete: le date chiave per massimizzare i ricavi nel 2025 e i trend emergenti da intercettare per differenziarsi.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-4 md:p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-bold text-amber-800 mb-4">Date Chiave e Opportunità 2025 (Stima)</h2>
+                        <p class="text-stone-600 mb-4">Questi periodi vedranno un picco di domanda. È fondamentale applicare strategie di prezzo dinamiche e requisiti di soggiorno minimo (min-stay) con largo anticipo.</p>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">Feb/Mar 2025</span>
+                                <span class="text-stone-700"><strong>Carnevale di Treviso e Venezia:</strong> Flusso turistico elevato, specialmente da visitatori che usano Treviso come base più tranquilla ed economica.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">18-21 Apr 2025</span>
+                                <span class="text-stone-700"><strong>Weekend di Pasqua:</strong> Primo grande picco di domanda primaverile, forte mercato italiano e DACH.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">25 Apr / 1 Mag</span>
+                                <span class="text-stone-700"><strong>Ponti di Primavera:</strong> Alta domanda per soggiorni brevi (3-4 notti), focus su cultura ed eventi.</span>
+                            </li>
+                             <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">Mag / Giu 2025</span>
+                                <span class="text-stone-700"><strong>Eventi Culturali:</strong> Periodo di mostre (es. Fondazione C. di Risparmio), Treviso in Jazz. Target colto e internazionale.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">Set / Ott 2025</span>
+                                <span class="text-stone-700"><strong>Stagione Enogastronomica:</strong> Eventi legati al Prosecco (UNESCO) e vendemmia. Forte domanda da coppie e gruppi (USA, UK, Nord Europa).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-600 font-bold w-24">Dicembre 2025</span>
+                                <span class="text-stone-700"><strong>Mercatini di Natale:</strong> Attrattiva per famiglie e coppie nel weekend, specialmente dal mercato italiano.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white p-4 md:p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-bold text-amber-800 mb-4">Trend Emergenti da Sfruttare</h2>
+                        <p class="text-stone-600 mb-4">Intercettare questi trend permette di colpire nicchie ad alta marginalità e meno sensibili al prezzo rispetto al turismo di massa.</p>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-stone-50 rounded-lg border">
+                                <h3 class="font-semibold text-stone-700">Turismo Esperienziale (Eno-gastronomico)</h3>
+                                <p class="text-sm text-stone-600">I turisti non vogliono solo dormire, ma vivere un'esperienza. Offrire (o convenzionarsi per) tour nelle cantine del Prosecco, corsi di cucina Tiramisù, o noleggio e-bike per le colline è un plus vincente.</p>
+                            </div>
+                            <div class="p-3 bg-stone-50 rounded-lg border">
+                                <h3 class="font-semibold text-stone-700">"Workation" / Smart Working</h3>
+                                <p class="text-sm text-stone-600">Treviso è ideale per "remote worker" (italiani e stranieri) che cercano una città vivibile, ben connessa (treno, aeroporti) e culturalmente stimolante. Richiedono soggiorni medio-lunghi (1-4 settimane), anche in bassa stagione.</p>
+                            </div>
+                            <div class="p-3 bg-stone-50 rounded-lg border">
+                                <h3 class="font-semibold text-stone-700">Turismo "Bleisure" (Business + Leisure)</h3>
+                                <p class="text-sm text-stone-600">Il solido tessuto industriale (Benetton, De'Longhi, Geox) genera un flusso business costante. Questi viaggiatori spesso estendono il soggiorno nel weekend. Gli appartamenti competono con gli hotel offrendo più comfort e spazio.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-strategia" class="hidden space-y-6">
+                <p class="text-stone-700 text-lg">Questa sezione definisce la strategia d'ingresso nel mercato dal punto di vista dell'investitore. Identifica il "chi" (target), il "cosa" (immobili) e il "come" (posizionamento e canali) per massimizzare la redditività.</p>
+
+                <div class="bg-white p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold text-amber-800 mb-4">Strategia d'Ingresso per Investitore</h2>
+                    
+                    <div class="space-y-2" id="accordion-strategia">
+                        
+                        <div class="accordion-item border rounded-lg overflow-hidden">
+                            <button class="accordion-header w-full text-left p-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-700 flex justify-between items-center">
+                                Modello di Business e Strategia
+                                <span>&#9660;</span>
+                            </button>
+                            <div class="accordion-content hidden p-4 border-t text-stone-600">
+                                <p><strong>Strategia Consigliata:</strong> "Affitto e Subaffitto" (Rent-to-Rent) o "Gestione Conto Terzi" (Property Management).</p>
+                                <p class="mt-2"><strong>Motivazione:</strong> L'acquisto (Buy-to-Let) richiede un capitale iniziale elevato e ha un ROI più lento. Il mercato di Treviso è maturo ma competitivo. Il Rent-to-Rent permette di testare il mercato con capitale ridotto, scalare rapidamente e focalizzarsi sul servizio. La gestione per conto terzi è ideale se si possiedono già competenze di marketing e gestione operativa.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border rounded-lg overflow-hidden">
+                            <button class="accordion-header w-full text-left p-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-700 flex justify-between items-center">
+                                Target più Profittevole
+                                <span>&#9660;</span>
+                            </button>
+                            <div class="accordion-content hidden p-4 border-t text-stone-600">
+                                <p><strong>Target Primario:</strong> Coppie Internazionali (35-60 anni, DACH/USA/UK) e Italiane (alto-spendenti). Sono interessati a cultura, enogastronomia e usano Treviso come base. Viaggiano in media/alta stagione, prenotano in anticipo e sono meno sensibili al prezzo, ma più esigenti sulla qualità.</p>
+                                <p class="mt-2"><strong>Target Secondario (Bassa Stagione):</strong> Smart Worker / Bleisure. Soggiorni medio-lunghi (1-4 settimane), necessitano di servizi specifici (Wi-Fi, scrivania), garantiscono occupazione infrasettimanale e in periodi "morti".</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border rounded-lg overflow-hidden">
+                            <button class="accordion-header w-full text-left p-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-700 flex justify-between items-center">
+                                Tipi di Immobili più Interessanti
+                                <span>&#9660;</span>
+                            </button>
+                            <div class="accordion-content hidden p-4 border-t text-stone-600">
+                                <p><strong>1. Bilocale "Premium" (40-50 mq):</strong> Ideale per il target primario (coppie). Deve trovarsi nel centro storico (dentro le mura) o primissimo fuori mura (max 5 min a piedi). L'arredo deve essere curato, non "riciclato".</p>
+                                <p class="mt-2"><strong>2. Trilocale "Smart" (60-75 mq):</strong> Per il target "Bleisure" o famiglie/doppie coppie. Fondamentale che una delle camere possa essere (o sia) adibita a studio (scrivania, sedia ergonomica, Wi-Fi fibra veloce).</p>
+                                <p class="mt-2"><strong>Nota:</strong> La vicinanza a parcheggi (o un posto auto privato, se fuori mura) è un differenziante enorme e giustifica un ADR più alto, data la criticità della ZTL.</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border rounded-lg overflow-hidden">
+                            <button class="accordion-header w-full text-left p-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-700 flex justify-between items-center">
+                                Punti Differenzianti (Per Emergere)
+                                <span>&#9660;</span>
+                            </button>
+                            <div class="accordion-content hidden p-4 border-t text-stone-600">
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li><strong>Automazione e Servizio "Hotel-Like":</strong> Self check-in (tastierini/smart lock), guide digitali, concierge virtuale (Whatsapp Business), pulizia professionale, biancheria di alta qualità.</li>
+                                    <li><strong>"Workation Ready":</strong> Wi-Fi Fibra (non ADSL), scrivania dedicata, macchina del caffè a cialde (non moka), monitor esterno su richiesta.</li>
+                                    <li><strong>Pacchetto "Welcome Enogastronomico":</strong> Una bottiglia di Prosecco locale di qualità e dolci tipici. Costo minimo, impatto sulla recensione altissimo.</li>
+                                    <li><strong>Partnership Locali:</strong> Convenzioni (sconti) con noleggio e-bike, tour operator per cantine, ristoranti selezionati. Aggiunge valore percepito senza costi fissi.</li>
+                                    <li><strong>Fotografie Professionali:</strong> La debolezza n.1 dei competitor amatoriali. Investire €200-300 in uno shooting fotografico professionale raddoppia il tasso di conversione.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border rounded-lg overflow-hidden">
+                            <button class="accordion-header w-full text-left p-4 bg-stone-50 hover:bg-stone-100 font-semibold text-stone-700 flex justify-between items-center">
+                                Canali di Acquisizione Clienti
+                                <span>&#9660;</span>
+                            </button>
+                            <div class="accordion-content hidden p-4 border-t text-stone-600">
+                                <p><strong>Fase 1 (Start-up):</strong>
+                                    <br><strong>1. Booking.com:</strong> Essenziale per l'acquisizione di clientela internazionale e bleisure. Commissioni alte ma visibilità immediata.
+                                    <br><strong>2. Airbnb:</strong> Ottimo per il target "esperienziale", coppie e workation. Fondamentale per costruire un brand e recensioni solide.</p>
+                                <p class="mt-2"><strong>Fase 2 (Consolidamento):</strong>
+                                    <br><strong>3. Sito Web Diretto (con Booking Engine):</strong> Da spingere una volta ottenute recensioni. Obiettivo: disintermediare (risparmio commissioni) i clienti abituali (es. business) e quelli attirati tramite social.
+                                    <br><strong>4. Social Media (Instagram):</strong> Utile per mostrare l'esperienza, non solo l'appartamento. Collaborazioni con micro-influencer (food/travel) locali.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+            
+            <section id="content-piano" class="hidden space-y-6">
+                <p class="text-stone-700 text-lg">Questa sezione riassume l'analisi in un piano d'azione pratico. Queste sono le 5 mosse chiave consigliate per entrare nel mercato di Treviso e massimizzare la redditività, basate sulla strategia definita.</p>
+
+                <div class="bg-white p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold text-amber-800 mb-6">Piano d'Azione: 5 Mosse Chiave</h2>
+                    <ol class="space-y-6">
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 w-10 h-10 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center mr-4">1</span>
+                            <div>
+                                <h3 class="font-semibold text-lg text-stone-800">Selezionare 2-3 Immobili "Target"</h3>
+                                <p class="text-stone-600">Focalizzare la ricerca (per acquisto o rent-to-rent) esclusivamente su bilocali/trilocali in centro o primissimo fuori mura, con potenziale "workation" (spazio per scrivania) e facile accesso a parcheggi.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 w-10 h-10 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center mr-4">2</span>
+                            <div>
+                                <h3 class="font-semibold text-lg text-stone-800">Progettare per il "Premium Smart"</h3>
+                                <p class="text-stone-600">Investire nell'arredo (stile moderno, pulito, non impersonale), nelle dotazioni (Wi-Fi Fibra, Smart Lock, Macchina Caffè) e nello shooting fotografico professionale. La qualità percepita deve essere superiore alla media dei competitor.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 w-10 h-10 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center mr-4">3</span>
+                            <div>
+                                <h3 class="font-semibold text-lg text-stone-800">Automatizzare la Gestione Operativa</h3>
+                                <p class="text-stone-600">Implementare da subito un Channel Manager (per sincronizzare Booking/Airbnb), sistemi di self check-in e messaggistica automatizzata. Questo libera tempo per il marketing e la cura del cliente, riducendo i costi di gestione.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="flex-shrink-0 w-10 h-10 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center mr-4">4</span>
+                            <div>
+                                <h3 class="font-semibold text-lg text-stone-800">Lancio Multi-Canale Ottimizzato</h3>
+                                <p class="text-stone-600">Creare annunci eccellenti su Booking.com e Airbnb, con descrizioni mirate ai target (menzionare "workation ready", "base per Prosecco", "vicino a Venezia"). Utilizzare prezzi di lancio leggermente inferiori per acquisire le prime 5-10 recensioni a 5 stelle.</p>
+                            </div>
+                        </li>
+                         <li class="flex items-start">
+                            <span class="flex-shrink-0 w-10 h-10 bg-amber-600 text-white font-bold rounded-full flex items-center justify-center mr-4">5</span>
+                            <div>
+                                <h3 class="font-semibold text-lg text-stone-800">Costruire Partnership Locali</h3>
+                                <p class="text-stone-600">Contattare (anche prima del lancio) 2-3 cantine di Prosecco, un noleggio e-bike e 2 ristoranti di fascia media per stringere accordi (es. sconto 10% per i propri ospiti). Questo è un differenziante a costo zero da promuovere negli annunci.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const contentPanes = document.querySelectorAll('main section[id^="content-"]');
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
+                    
+                    navButtons.forEach(btn => {
+                        btn.classList.remove('nav-btn-active');
+                        btn.classList.add('text-stone-500', 'hover:border-amber-300', 'hover:text-amber-700');
+                    });
+                    
+                    button.classList.add('nav-btn-active');
+                    button.classList.remove('text-stone-500', 'hover:border-amber-300', 'hover:text-amber-700');
+                    
+                    contentPanes.forEach(pane => {
+                        if (pane.id === targetId) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('span');
+                    
+                    if (content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        icon.innerHTML = '&#9650;'; 
+                    } else {
+                        content.classList.add('hidden');
+                        icon.innerHTML = '&#9660;';
+                    }
+                    
+                    header.closest('.accordion-item').classList.toggle('bg-white');
+                });
+            });
+
+            function initCharts() {
+                
+                const seasonalityCtx = document.getElementById('seasonalityChart')?.getContext('2d');
+                if (seasonalityCtx) {
+                    new Chart(seasonalityCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                            datasets: [{
+                                label: 'Presenze Stimate',
+                                data: [35, 30, 55, 75, 80, 70, 65, 60, 85, 90, 40, 50], 
+                                backgroundColor: 'rgba(217, 119, 6, 0.7)',
+                                borderColor: 'rgba(217, 119, 6, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                title: { display: true, text: 'Andamento Presenze Stimate Mensili' }
+                            },
+                            scales: {
+                                y: { beginAtZero: true, title: { display: true, text: 'Indice Presenze (1-100)' } }
+                            }
+                        }
+                    });
+                }
+
+                const provenienzaCtx = document.getElementById('provenienzaChart')?.getContext('2d');
+                if (provenienzaCtx) {
+                    new Chart(provenienzaCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Italia', 'Germania (DACH)', 'USA', 'UK & Benelux', 'Altro'],
+                            datasets: [{
+                                data: [55, 20, 10, 8, 7],
+                                backgroundColor: ['#b45309', '#d97706', '#f59e0b', '#fcd34d', '#fef3c7'],
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                            }
+                        }
+                    });
+                }
+
+                const motivazioniCtx = document.getElementById('motivazioniChart')?.getContext('2d');
+                if (motivazioniCtx) {
+                    new Chart(motivazioniCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Cultura & Arte', 'Enogastronomia', 'Business & Bleisure', 'Base per Venezia', 'Natura & Sport'],
+                            datasets: [{
+                                label: 'Motivazione',
+                                data: [85, 80, 50, 45, 30],
+                                backgroundColor: 'rgba(217, 119, 6, 0.7)',
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                x: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+
+                const offertaCtx = document.getElementById('offertaChart')?.getContext('2d');
+                if (offertaCtx) {
+                    new Chart(offertaCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Hotel', 'Extra-Alberghiero'],
+                            datasets: [
+                                { label: 'Hotel 1-3 stelle', data: [35, 0], backgroundColor: '#fcd34d' },
+                                { label: 'Hotel 4-5 stelle', data: [25, 0], backgroundColor: '#f59e0b' },
+                                { label: 'B&B / Affittacamere', data: [0, 20], backgroundColor: '#d97706' },
+                                { label: 'Case Vacanza / Loc. Tur.', data: [0, 20], backgroundColor: '#b45309' }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                            },
+                            scales: {
+                                x: { stacked: true },
+                                y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Quota di Mercato (Stima %)' } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            initCharts();
+        });
+    </script>
+</body>
+</html>
